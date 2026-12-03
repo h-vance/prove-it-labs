@@ -116,7 +116,7 @@ jobs:
       # setting rather than a file. Without it this job reports nothing and
       # says so, which is the failure mode worth knowing about: it does not go
       # red, it goes empty.
-      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
           # Course content is CC BY 4.0 and the code is MIT, and both promises
