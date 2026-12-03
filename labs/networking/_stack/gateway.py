@@ -60,6 +60,17 @@ class Handler(BaseHTTPRequestHandler):
         return  # respond() is the log; suppress the default access line
 
 
+class Server(ThreadingHTTPServer):
+    def handle_error(self, request: object, client_address: object) -> None:
+        # A client that rejects the certificate hangs up mid-connection. That is
+        # the failure the track teaches, not a gateway fault, and the default
+        # handler prints a traceback for it whenever the client's alert lands
+        # before the first read, which depends on timing and OpenSSL version.
+        # Other exceptions still get the traceback.
+        if not isinstance(sys.exc_info()[1], OSError):
+            super().handle_error(request, client_address)
+
+
 def main() -> None:
     certificate = os.environ.get("GATEWAY_CERT")
     if not certificate:
@@ -71,7 +82,7 @@ def main() -> None:
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(certificate)
 
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    server = Server(("0.0.0.0", PORT), Handler)
     server.daemon_threads = True
     server.socket = context.wrap_socket(server.socket, server_side=True)
 
